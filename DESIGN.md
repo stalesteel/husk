@@ -260,6 +260,11 @@ tydelig forskjellige (designene merket `noSticker` er utelatt).
 Plakaten tegnes på et canvas med samme kode for forhåndsvisning og PDF, så man får det
 man ser. Fotofiltrene regnes ut piksel for piksel, fordi `ctx.filter` ikke virker i Safari.
 
+**Eieren velger hvilke lister som kommer med på plakaten.** Noen lister er for dem som
+låner hytta, andre bare for eieren (vinterklargjøring og lignende). Alle er med fra start;
+det som tas bort, huskes per perm i nettleseren, så nye lister kommer med av seg selv.
+QR-koden for hele permen fører fortsatt til alle listene.
+
 **QR-kodene skal ikke dominere.** Listenes koder er små med luft mellom, og koden for
 hele permen er et lite kort i bunnlinjen («Hele permen») – gjesten leser jo permen på
 plakaten. Får ikke alt plass, krymper først bildet, så teksten og QR-kodene (aldri under

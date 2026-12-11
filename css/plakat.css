@@ -107,6 +107,7 @@
 }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-hint { margin: -4px 0 10px; color: var(--muted); font-size: 0.875rem; }
 .chip { position: relative; margin: 0; font-weight: 600; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .chip span {

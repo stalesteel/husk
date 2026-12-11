@@ -11,6 +11,9 @@ import { DESIGNS, SIZES, drawPoster, loadFonts } from './plakat-motor.js';
 const $ = (id) => document.getElementById(id);
 const SITE = location.origin;
 const DESIGN_KEY = 'husk-plakat-design';
+// Listene som er tatt bort fra plakaten, per perm. Det lagres hvilke som er
+// tatt bort, så nye lister kommer med av seg selv.
+const hiddenKey = (permId) => `husk-plakat-uten:${permId}`;
 
 function showMessage(text) {
   $('message').textContent = text;
@@ -52,15 +55,42 @@ async function main() {
     text: perm.description ?? '',
     image,
     permUrl: `${SITE}/perm/?id=${perm.id}`,
-    lists: perm.lists.map((list) => ({ title: list.title, url: `${SITE}/liste/?id=${list.id}` })),
+    lists: [],
   };
 
   // Innholdet: det som mangler i permen, kan ikke velges.
   const show = { title: true, image: true, text: true, lists: true, permQr: true };
-  const missing = { image: !image, text: !data.text.trim(), lists: !data.lists.length };
+  const missing = { image: !image, text: !data.text.trim() };
+  // Listene velges hver for seg under; en eldre side kan ha et felles valg.
+  $('show').querySelector('[value="lists"]')?.closest('label').remove();
   for (const box of $('show').querySelectorAll('input')) {
     if (missing[box.value]) { box.checked = false; box.disabled = true; show[box.value] = false; }
     box.addEventListener('change', () => { show[box.value] = box.checked; update(); });
+  }
+
+  // Hvilke lister som er med: alle, unntatt de eieren har tatt bort.
+  let hidden = new Set();
+  try { hidden = new Set(JSON.parse(store.get(hiddenKey(perm.id)) ?? '[]')); } catch { /* ugyldig */ }
+  const setLists = () => {
+    data.lists = perm.lists.filter((list) => !hidden.has(list.id))
+      .map((list) => ({ title: list.title, url: `${SITE}/liste/?id=${list.id}` }));
+    show.lists = data.lists.length > 0;
+  };
+  setLists();
+  const listsEl = $('lists');
+  if (listsEl) {
+    if (!perm.lists.length) listsEl.replaceChildren(el('p', { class: 'muted' }, 'Permen har ingen lister ennå.'));
+    else listsEl.replaceChildren(...perm.lists.map((list) => {
+      const box = el('input', { type: 'checkbox', checked: !hidden.has(list.id) });
+      box.addEventListener('change', () => {
+        if (box.checked) hidden.delete(list.id); else hidden.add(list.id);
+        // Bare id-er til lister som finnes, så det ikke hoper seg opp.
+        store.set(hiddenKey(perm.id), JSON.stringify(perm.lists.map((l) => l.id).filter((id) => hidden.has(id))));
+        setLists();
+        update();
+      });
+      return el('label', { class: 'chip' }, box, el('span', {}, list.title));
+    }));
   }
 
   // Størrelsen
