@@ -141,10 +141,17 @@ export const adminGetSignup = () => run(supabase.rpc('admin_get_signup'));
 export const adminSetSignup = (openUntil, max, code) => run(supabase.rpc('admin_set_signup',
   { p_open_until: openUntil, p_max: max, p_code: code }));
 
-export const removeGroupEditor = (groupId, userId) => change(supabase.from('group_editors')
-  .delete()
-  .eq('group_id', groupId)
-  .eq('user_id', userId));
+// group_editors har ingen id-kolonne (nøkkelen er perm + bruker), så change()
+// kan ikke brukes her.
+export async function removeGroupEditor(groupId, userId) {
+  const rows = await run(supabase.from('group_editors')
+    .delete()
+    .eq('group_id', groupId)
+    .eq('user_id', userId)
+    .select('user_id'));
+  if (!rows.length) throw new Error('Ingen rader ble endret');
+  return rows;
+}
 
 // Alle bildefilene i en liste, for å slette dem når listen slettes.
 export async function listImagePaths(listId) {
